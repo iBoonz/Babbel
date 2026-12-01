@@ -131,3 +131,37 @@ def write_csv_rows(path: str | Path, fields: list[str], rows: list[dict]) -> Non
         w = csv.DictWriter(fh, fieldnames=fields, delimiter=";", extrasaction="ignore")
         w.writeheader()
         w.writerows({k: r.get(k, "") for k in fields} for r in rows)
+
+
+CV_SPLITS = ("train", "dev", "test", "validated", "other")
+
+
+def common_voice_rows(tables: dict[str, list[dict]]) -> list[dict]:
+    """Manifest rows from a Common Voice release (NFR-11), one per clip, keyed by the TSV split it
+    came from (train, dev, test, validated, other). A clip listed in several TSVs is kept once, under
+    the first split in CV_SPLITS order, so Common Voice's own test speakers stay recognisable.
+    Speakers get a short pseudonym (CV001, ...) in order of first appearance; `recording` is the
+    speaker, so the fine-tune split never puts one voice on both sides. The Common Voice `sentence`
+    becomes `reference`: it is what the volunteer read aloud. Clips without a sentence are dropped."""
+    speakers: dict[str, str] = {}
+    seen: set[str] = set()
+    rows = []
+    for split in CV_SPLITS:
+        for r in tables.get(split, []):
+            path, sentence = (r.get("path") or "").strip(), (r.get("sentence") or "").strip()
+            if not path or not sentence or path in seen:
+                continue
+            seen.add(path)
+            spk = speakers.setdefault(r.get("client_id", ""), f"CV{len(speakers) + 1:03d}")
+            rows.append({"source": path, "reference": sentence, "speaker": spk, "recording": spk,
+                         "cv_split": split, "age": r.get("age", ""), "gender": r.get("gender", ""),
+                         "accents": r.get("accents", "")})
+    return rows
+
+
+def common_voice_test_speakers(rows: list[dict]) -> list[str]:
+    """Speakers to hold out (NFR-11): those of Common Voice's own test split, minus anyone who also
+    has clips in train or dev (Common Voice keeps them apart, but a segment may not)."""
+    test = {r["recording"] for r in rows if r["cv_split"] == "test"}
+    leak = {r["recording"] for r in rows if r["cv_split"] in ("train", "dev")}
+    return sorted(test - leak)

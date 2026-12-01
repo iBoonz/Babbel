@@ -26,6 +26,9 @@ family and places are already passed as a prompt by `providers.build_stt`) and m
 - Base: Whisper large-v3 (or large-v3-turbo for latency), Dutch.
 - Data: your recordings + public Flemish speech (CGN Flemish part via the Instituut voor de
   Nederlandse Taal, licence required; Common Voice nl, filtered on Belgian accents).
+  `asr/import_common_voice.py` downloads Common Voice Scripted Speech 26.0 Flemish Dutch (CC0; needs your own
+  Mozilla Data Collective account and `MDC_API_KEY`) and writes `asr/data/cv-flemish/manifest.csv` plus
+  `test_speakers.txt` for `--test`. Read speech by volunteers, not seniors on a phone: a supplement, not a substitute.
 - Method: LoRA/PEFT fine-tune with Hugging Face `transformers` on one rented GPU
   (A100/H100, a few hours for ~50–100 h of audio). Keep a held-out set of speakers you never train on.
   `asr/finetune_whisper.py` does this from a manifest with a `recording` column: `--eval-only` measures

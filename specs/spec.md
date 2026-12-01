@@ -317,6 +317,7 @@ Each has a default so the code can run today; change the default here and the co
 
 | Date | Change |
 |---|---|
+| 2026-12-01 | Public Flemish speech data: `asr/import_common_voice.py` downloads a Common Voice dataset from Mozilla Data Collective (default Scripted Speech 26.0 Flemish Dutch, nl-BE, CC0) with the user's own API key and writes a fine-tune manifest (wide and phone-line clips, pseudonymous speakers, Common Voice test speakers held out) (NFR-11, D5). |
 | 2026-11-26 | Speech model comparison: `asr/compare_models.py` runs local models (Whisper, Qwen3-ASR, Voxtral, NVIDIA NeMo) on the same clips with the same normalisation (digits spelled out) and scores them per recording; `asr/finetune_qwen3.py` and `asr/finetune_nemo.py` fine-tune on the same split as `finetune_whisper.py` (`training_clips`). NeMo transducer training on AMD is not practical yet (only a reference PyTorch TDT loss) (NFR-11, D5). |
 | 2026-11-25 | Speech model step 2 tooling: `asr/finetune_whisper.py` (LoRA fine-tune of Whisper with recordings held out, before/after word and character error rate on phone audio) and `clean_transcript` for dialect transcripts (NFR-11, D5). |
 | 2026-11-25 | Speech benchmark: `--provider local` runs Whisper on the own PC (faster-whisper, extra `asr-local`), a baseline that needs no key and sends no audio to a third party (NFR-11, D5). |
